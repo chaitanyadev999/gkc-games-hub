@@ -3,665 +3,203 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>GKC Games Hub — Play Instant Arcade Games</title>
-  <meta name="description" content="Play free instant 2D & 3D arcade games by Kumar Chaitanya — Chick Pop, Hexa-Bump Arena 3D, Cashi Dingo, Sketch Bash, Dice Trigger & RAXU F1." />
-  <meta property="og:title" content="GKC Games Hub — Instant Arcade Games" />
-  <meta property="og:description" content="Vibrant instant 2D & 3D web arcade games built for Mobile, Tablet, Desktop & Smart TV." />
-  <meta property="og:type" content="website" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f59e0b'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Crect x='4' y='4' width='56' height='56' rx='13' fill='url(%23g)'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-weight='900' font-size='26' text-anchor='middle' fill='%230f172a'%3EGKC%3C/text%3E%3C/svg%3E" />
+  <title>GKC Games — Coming Soon</title>
+  <meta name="description" content="GKC Games — Original instant web and mobile arcade games. Coming soon." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309090b'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%23fafafa' stroke-opacity='0.18' stroke-width='2'/%3E%3Ctext x='32' y='40' font-family='Arial,sans-serif' font-weight='800' font-size='22' text-anchor='middle' fill='%23fafafa'%3EGKC%3C/text%3E%3C/svg%3E" />
 
-  <!-- Official Pi Network JS SDK (gracefully ignored outside Pi Browser) -->
+  <!-- Pi SDK initialization (silent outside Pi Browser) -->
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 
   <style>
     :root {
-      --bg-deep: #070b1a;
-      --bg-mid: #0f172a;
-      --glass: rgba(15, 23, 42, 0.72);
-      --border: rgba(148, 163, 184, 0.2);
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #09090b;
+      --fg: #fafafa;
+      --muted: #a1a1aa;
+      --dim: #71717a;
+      --line: rgba(255, 255, 255, 0.1);
       --accent: #f59e0b;
-      --accent-2: #38bdf8;
-      --accent-3: #a855f7;
-      --success: #10b981;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
+      height: 100%;
       min-height: 100dvh;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.18), transparent 40%),
-        radial-gradient(circle at 85% 10%, rgba(168, 85, 247, 0.2), transparent 38%),
-        radial-gradient(circle at 50% 90%, rgba(245, 158, 11, 0.12), transparent 45%),
-        var(--bg-deep);
-      color: var(--text);
-      overflow-x: hidden;
+        radial-gradient(ellipse 60% 45% at 50% 0%, rgba(245, 158, 11, 0.11), transparent 70%),
+        var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Smart TV / Keyboard D-Pad focus rings */
-    :focus-visible {
-      outline: 3px solid #fbbf24;
-      outline-offset: 3px;
-      box-shadow: 0 0 0 6px rgba(251, 191, 36, 0.25);
+    .shell {
+      min-height: 100dvh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: 1.5rem clamp(1.25rem, 4vw, 3rem) calc(1.5rem + env(safe-area-inset-bottom, 0px));
     }
 
-    /* Header / Nav */
     header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      padding: 0.85rem clamp(1rem, 4vw, 3rem);
-      background: rgba(7, 11, 26, 0.82);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
     }
 
-    .brand {
-      display: flex;
+    .mark {
+      display: inline-flex;
       align-items: center;
-      gap: 0.7rem;
-      text-decoration: none;
-      color: var(--text);
-      font-weight: 900;
-      font-size: 1.15rem;
-      letter-spacing: 0.02em;
-      white-space: nowrap;
-    }
-
-    .brand-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #fbbf24, #f97316, #ec4899);
-      color: #070b1a;
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 0.82rem;
-      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
-    }
-
-    nav.desktop-nav {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .nav-link {
-      color: var(--muted);
+      gap: 0.65rem;
+      color: var(--fg);
       text-decoration: none;
       font-weight: 700;
-      font-size: 0.9rem;
-      padding: 0.5rem 0.85rem;
-      border-radius: 10px;
-      transition: background 0.18s, color 0.18s;
-      white-space: nowrap;
-      cursor: pointer;
-      background: transparent;
-      border: none;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
     }
 
-    .nav-link:hover { color: var(--text); background: rgba(255, 255, 255, 0.08); }
-
-    .pi-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      padding: 0.52rem 0.95rem;
-      border-radius: 12px;
-      border: 1px solid rgba(251, 191, 36, 0.55);
-      background: linear-gradient(135deg, rgba(124, 58, 237, 0.85), rgba(168, 85, 247, 0.7));
-      color: #fef08a;
+    .mark-box {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: grid;
+      place-items: center;
+      font-size: 0.68rem;
       font-weight: 800;
-      font-size: 0.85rem;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: transform 0.15s, filter 0.15s;
-    }
-    .pi-btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
-
-    .menu-toggle {
-      display: none;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--border);
-      color: var(--text);
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      font-size: 1.35rem;
-      cursor: pointer;
+      letter-spacing: 0.02em;
     }
 
-    .mobile-menu {
-      display: none;
-      position: fixed;
-      top: 66px;
-      left: 0.75rem;
-      right: 0.75rem;
-      z-index: 45;
-      flex-direction: column;
-      gap: 0.35rem;
-      padding: 0.75rem;
-      border-radius: 16px;
-      background: rgba(7, 11, 26, 0.95);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--border);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-    }
-    .mobile-menu.open { display: flex; }
-
-    @media (max-width: 768px) {
-      nav.desktop-nav { display: none; }
-      .menu-toggle { display: grid; place-items: center; }
-    }
-
-    /* Main Layout */
-    main {
-      max-width: 1220px;
-      margin: 0 auto;
-      padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 4vw, 2.5rem) 4rem;
-    }
-
-    .hero {
-      text-align: center;
-      margin-bottom: clamp(1.75rem, 4vw, 3rem);
-    }
-
-    .hero-pill {
+    .status {
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
-      padding: 0.35rem 0.9rem;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #7dd3fc;
       font-size: 0.78rem;
-      font-weight: 800;
-      letter-spacing: 0.06em;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.8);
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 3rem 0;
+    }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
-      margin-bottom: 1rem;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
     }
 
     h1 {
-      font-size: clamp(2rem, 5vw, 3.6rem);
-      font-weight: 900;
-      line-height: 1.08;
-      letter-spacing: -0.02em;
-      margin-bottom: 0.85rem;
-      background: linear-gradient(120deg, #ffffff 20%, #7dd3fc 55%, #fbbf24 95%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      font-size: clamp(2.4rem, 7vw, 4.75rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.02;
+      color: var(--fg);
+      margin-bottom: 1.1rem;
     }
 
-    .hero p {
-      max-width: 640px;
-      margin: 0 auto 1.35rem;
+    p {
+      max-width: 440px;
+      font-size: clamp(0.96rem, 1.8vw, 1.08rem);
+      line-height: 1.6;
       color: var(--muted);
-      font-size: clamp(0.95rem, 1.8vw, 1.12rem);
-      line-height: 1.55;
+      margin-bottom: 2rem;
     }
 
-    .hero-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.45rem 0.9rem;
-      border-radius: 12px;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      color: #6ee7b7;
-      font-size: 0.84rem;
-      font-weight: 700;
-    }
-
-    /* Games Grid */
-    .section-title {
-      font-size: 1.25rem;
-      font-weight: 900;
-      margin-bottom: 1rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-      gap: 1.15rem;
-    }
-
-    .card {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      border-radius: 20px;
-      overflow: hidden;
-      background: var(--glass);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-    }
-
-    .card:hover {
-      transform: translateY(-5px);
-      border-color: rgba(251, 191, 36, 0.55);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-    }
-
-    .card-banner {
-      height: 118px;
-      padding: 1rem;
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      position: relative;
-    }
-
-    .badge {
-      font-size: 0.7rem;
-      font-weight: 900;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      padding: 0.25rem 0.6rem;
-      border-radius: 999px;
-      background: rgba(7, 11, 26, 0.78);
-      color: #fde047;
-      border: 1px solid rgba(253, 224, 71, 0.45);
-    }
-
-    .badge.soon { color: #cbd5e1; border-color: rgba(203, 213, 225, 0.35); }
-
-    .card-icon {
+    .line {
       width: 56px;
-      height: 56px;
-      border-radius: 16px;
-      background: rgba(7, 11, 26, 0.55);
-      border: 2px solid rgba(255, 255, 255, 0.35);
-      display: grid;
-      place-items: center;
-      font-size: 1.7rem;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      height: 1px;
+      background: var(--line);
     }
 
-    .card-body {
-      padding: 1.1rem;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      gap: 0.55rem;
-    }
-
-    .card-body h3 {
-      font-size: 1.15rem;
-      font-weight: 900;
-      color: #fff;
-    }
-
-    .card-body p {
-      font-size: 0.88rem;
-      color: var(--muted);
-      line-height: 1.48;
-      flex: 1;
-    }
-
-    .tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem;
-      margin: 0.2rem 0 0.45rem;
-    }
-
-    .tag {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: #cbd5e1;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 0.18rem 0.55rem;
-      border-radius: 999px;
-    }
-
-    .play-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.45rem;
-      min-height: 44px;
-      width: 100%;
-      border-radius: 12px;
-      border: none;
-      text-decoration: none;
-      font-weight: 900;
-      font-size: 0.92rem;
-      color: #070b1a;
-      background: linear-gradient(135deg, #fde047, #f59e0b);
-      box-shadow: 0 4px 0 #b45309;
-      cursor: pointer;
-      transition: transform 0.12s, filter 0.12s;
-    }
-    .play-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
-    .play-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #b45309; }
-
-    .play-btn.disabled {
-      background: rgba(148, 163, 184, 0.2);
-      color: #cbd5e1;
-      box-shadow: none;
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      cursor: default;
-    }
-
-    /* Info Strip */
-    .info-strip {
-      margin-top: 2.5rem;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1rem;
-    }
-
-    .info-card {
-      padding: 1.15rem;
-      border-radius: 16px;
-      background: var(--glass);
-      border: 1px solid var(--border);
-    }
-
-    .info-card h4 { font-size: 0.95rem; font-weight: 800; margin-bottom: 0.35rem; color: #fde047; }
-    .info-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
-
-    /* Footer */
     footer {
-      border-top: 1px solid var(--border);
-      padding: 1.5rem clamp(1rem, 4vw, 3rem) calc(1.5rem + env(safe-area-inset-bottom, 0px));
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      color: var(--muted);
-      font-size: 0.84rem;
+      gap: 0.75rem 1.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.8rem;
+      color: var(--dim);
     }
-    footer a { color: #7dd3fc; text-decoration: none; font-weight: 700; }
-    footer a:hover { text-decoration: underline; }
 
-    /* Modal */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(2, 6, 23, 0.78);
-      backdrop-filter: blur(6px);
-      place-items: center;
-      padding: 1rem;
+    footer nav {
+      display: flex;
+      gap: 1.25rem;
     }
-    .modal-backdrop.open { display: grid; }
-    .modal {
-      width: min(100%, 480px);
-      max-height: calc(100dvh - 2rem);
-      overflow-y: auto;
-      padding: 1.5rem;
-      border-radius: 20px;
-      background: #0f172a;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+
+    footer a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s;
     }
-    .modal h2 { font-size: 1.35rem; font-weight: 900; margin-bottom: 0.75rem; color: #fde047; }
-    .modal p { font-size: 0.9rem; color: #cbd5e1; line-height: 1.55; margin-bottom: 0.75rem; }
+
+    footer a:hover, footer a:focus-visible {
+      color: var(--fg);
+      outline: none;
+      text-decoration: underline;
+    }
+
+    @media (max-width: 520px) {
+      footer { justify-content: center; text-align: center; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <a class="brand" href="#top">
-      <span class="brand-badge">GKC</span>
-      <span>GKC Games Hub</span>
-    </a>
+  <div class="shell">
+    <header>
+      <a class="mark" href="./">
+        <span class="mark-box">GKC</span>
+        <span>GKC GAMES</span>
+      </a>
+      <div class="status">
+        <span class="dot" aria-hidden="true"></span>
+        <span>In Development</span>
+      </div>
+    </header>
 
-    <nav class="desktop-nav" aria-label="Primary">
-      <a class="nav-link" href="#games">Games</a>
-      <button class="nav-link" type="button" onclick="openModal('aboutModal')">About</button>
-      <a class="nav-link" href="privacy.html">Privacy</a>
-      <a class="nav-link" href="terms.html">Terms</a>
-      <button class="pi-btn" type="button" id="piLoginBtn" onclick="connectPi()">
-        <span>π</span>
-        <span id="piLoginText">Pi Connect</span>
-      </button>
-    </nav>
-
-    <button class="menu-toggle" type="button" aria-label="Toggle Menu" onclick="toggleMobileMenu()">☰</button>
-  </header>
-
-  <div class="mobile-menu" id="mobileMenu">
-    <a class="nav-link" href="#games" onclick="toggleMobileMenu()">Games</a>
-    <button class="nav-link" type="button" onclick="toggleMobileMenu(); openModal('aboutModal')">About</button>
-    <a class="nav-link" href="privacy.html">Privacy Policy</a>
-    <a class="nav-link" href="terms.html">Terms of Service</a>
-    <button class="pi-btn" type="button" onclick="toggleMobileMenu(); connectPi()">
-      <span>π</span>
-      <span id="piLoginTextMobile">Connect Pi Account</span>
-    </button>
-  </div>
-
-  <main id="top">
-    <section class="hero">
-      <div class="hero-pill">Instant Play • Zero Downloads • Mobile, Tablet, PC &amp; TV</div>
-      <h1>GKC Games Hub</h1>
+    <main>
+      <div class="eyebrow">Coming Soon</div>
+      <h1>Something crisp<br />is on the way.</h1>
       <p>
-        Fast, colorful 2D &amp; 3D arcade games crafted by <strong>Kumar Chaitanya</strong>.
-        Play instantly across Mobile, Tablet, Desktop, and Smart TV browsers.
+        We are crafting original instant-play arcade games built for mobile, desktop, and web.
+        Launching soon.
       </p>
-      <div class="hero-status" id="piStatusBanner">
-        Ready to play — 4 Live Games &amp; 2 Coming Soon!
-      </div>
-    </section>
+      <div class="line" aria-hidden="true"></div>
+    </main>
 
-    <section id="games">
-      <h2 class="section-title">Featured Games</h2>
-      <div class="grid">
-
-        <!-- Hexa-Bump Arena 3D -->
-        <article class="card">
-          <div class="card-banner" style="background: linear-gradient(135deg, #0284c7, #2563eb, #06b6d4);">
-            <div class="card-icon">⬢</div>
-            <span class="badge">Live • 3D</span>
-          </div>
-          <div class="card-body">
-            <h3>Hexa-Bump Arena 3D</h3>
-            <p>Pilot a nimble bumper-bot across shrinking hexagonal sky decks. Out-bump rivals, survive dynamic 5-round cups, and claim victory!</p>
-            <div class="tags">
-              <span class="tag">3D Party Arena</span>
-              <span class="tag">5-Round Cup</span>
-              <span class="tag">Touch + Keys</span>
-            </div>
-            <a class="play-btn" href="https://playground.google/g/UcYHoV" target="_blank" rel="noopener noreferrer">▶ PLAY NOW</a>
-          </div>
-        </article>
-
-        <!-- Chick Pop -->
-        <article class="card">
-          <div class="card-banner" style="background: linear-gradient(135deg, #f59e0b, #ea580c, #facc15);">
-            <div class="card-icon">🐥</div>
-            <span class="badge">Live • 3D</span>
-          </div>
-          <div class="card-body">
-            <h3>Chick Pop</h3>
-            <p>Hop up sunlit floating perches with precision timing, stack crazy perfect combos, unlock cozy modes, and climb higher every run!</p>
-            <div class="tags">
-              <span class="tag">Timing Arcade</span>
-              <span class="tag">All Ages</span>
-              <span class="tag">Quick Play</span>
-            </div>
-            <a class="play-btn" href="https://playground.google/g/8LqAvK" target="_blank" rel="noopener noreferrer">▶ PLAY NOW</a>
-          </div>
-        </article>
-
-        <!-- Cashi Dingo -->
-        <article class="card">
-          <div class="card-banner" style="background: linear-gradient(135deg, #0d9488, #0891b2, #f59e0b);">
-            <div class="card-icon">🦊</div>
-            <span class="badge">Live • 2.5D</span>
-          </div>
-          <div class="card-body">
-            <h3>Cashi Dingo</h3>
-            <p>Dash straight up sky-ruins stairs as Sly Cash Fox! Dodge spikes, swinging barrels, and police chases while grabbing coins and gems.</p>
-            <div class="tags">
-              <span class="tag">Endless Runner</span>
-              <span class="tag">60s Blitz</span>
-              <span class="tag">Upgrades</span>
-            </div>
-            <a class="play-btn" href="https://playground.google/g/wn7Xxm" target="_blank" rel="noopener noreferrer">▶ PLAY NOW</a>
-          </div>
-        </article>
-
-        <!-- Sketch Bash -->
-        <article class="card">
-          <div class="card-banner" style="background: linear-gradient(135deg, #7c3aed, #db2777, #2563eb);">
-            <div class="card-icon">✏️</div>
-            <span class="badge">Live • 2D</span>
-          </div>
-          <div class="card-body">
-            <h3>Sketch Bash</h3>
-            <p>Draw your own custom fighter on ruled notebook paper! Your ink strokes turn directly into stats and knockback power in comic battles.</p>
-            <div class="tags">
-              <span class="tag">Draw &amp; Fight</span>
-              <span class="tag">Paper Style</span>
-              <span class="tag">Boss Ladder</span>
-            </div>
-            <a class="play-btn" href="https://playground.google/g/Pfolcs" target="_blank" rel="noopener noreferrer">▶ PLAY NOW</a>
-          </div>
-        </article>
-
-        <!-- Dice Trigger -->
-        <article class="card">
-          <div class="card-banner" style="background: linear-gradient(135deg, #dc2626, #f59e0b, #1e293b);">
-            <div class="card-icon">🎲</div>
-            <span class="badge soon">Coming Soon</span>
-          </div>
-          <div class="card-body">
-            <h3>Dice Trigger</h3>
-            <p>Classic Odd vs Even paper duel reimagined! Roll dice, build your character &amp; ink blaster from the tactical dock, and trigger slow-mo KOs.</p>
-            <div class="tags">
-              <span class="tag">Odd vs Even</span>
-              <span class="tag">1P &amp; 2P Local</span>
-              <span class="tag">2D Duel</span>
-            </div>
-            <button class="play-btn disabled" type="button" disabled>⏳ COMING SOON</button>
-          </div>
-        </article>
-
-        <!-- RAXU F1 -->
-        <article class="card">
-          <div class="card-banner" style="background: linear-gradient(135deg, #0f172a, #be123c, #0284c7);">
-            <div class="card-icon">🏎️</div>
-            <span class="badge soon">In Development</span>
-          </div>
-          <div class="card-body">
-            <h3>RAXU F1</h3>
-            <p>High-speed 3D night-city &amp; coastal F1 racing with custom car garage upgrades, nitro boosts, and multi-track championships.</p>
-            <div class="tags">
-              <span class="tag">3D Racing</span>
-              <span class="tag">Multi-Car Garage</span>
-              <span class="tag">Godot 4</span>
-            </div>
-            <button class="play-btn disabled" type="button" disabled>🛠️ IN DEVELOPMENT</button>
-          </div>
-        </article>
-
-      </div>
-    </section>
-
-    <section class="info-strip">
-      <div class="info-card">
-        <h4>Instant Browser Play</h4>
-        <p>Zero app installs needed. Every game runs directly in Mobile, Desktop, Smart TV, and Pi Browser.</p>
-      </div>
-      <div class="info-card">
-        <h4>Pi Network Ready</h4>
-        <p>Integrated with the official Pi Apps JS SDK (<code>v2.0</code>) for seamless Pi Browser login and future Pi App rewards.</p>
-      </div>
-      <div class="info-card">
-        <h4>Original Studio IP</h4>
-        <p>Created by <strong>Kumar Chaitanya</strong>. Safe, all-ages friendly games with local privacy-first score storage.</p>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div>© 2026 <strong>GKC Games Hub</strong> • Created by Kumar Chaitanya</div>
-    <div style="display:flex; gap:1.1rem; flex-wrap:wrap;">
-      <a href="privacy.html">Privacy Policy</a>
-      <a href="terms.html">Terms of Service</a>
-      <a href="javascript:void(0)" onclick="openModal('aboutModal')">About</a>
-    </div>
-  </footer>
-
-  <!-- About Modal -->
-  <div class="modal-backdrop" id="aboutModal" onclick="if(event.target===this) closeModal('aboutModal')">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
-      <h2 id="aboutTitle">About GKC Games Hub</h2>
-      <p><strong>Creator:</strong> Kumar Chaitanya</p>
-      <p><strong>Version:</strong> 1.0.0</p>
-      <p><strong>Supported Devices:</strong> Android &amp; iOS Mobile, Tablet, Desktop Browsers, and Smart TV (Keyboard / D-Pad).</p>
-      <p><strong>Privacy:</strong> GKC Games Hub does not sell personal data. Game progress and high scores use browser <code>localStorage</code>. Optional Pi Login runs strictly through the official Pi Network SDK inside Pi Browser.</p>
-      <button class="play-btn" type="button" onclick="closeModal('aboutModal')">Close</button>
-    </div>
+    <footer>
+      <span>&copy; 2026 GKC Games</span>
+      <nav aria-label="Legal">
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+      </nav>
+    </footer>
   </div>
 
   <script>
-    // Mobile Menu Toggle
-    function toggleMobileMenu() {
-      document.getElementById('mobileMenu').classList.toggle('open');
-    }
-
-    // Modal Controls
-    function openModal(id) {
-      document.getElementById(id).classList.add('open');
-    }
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeModal('aboutModal');
-    });
-
-    // Safe Pi Network SDK Init (works inside Pi Browser, gracefully skips in normal Chrome)
-    let piReady = false;
     try {
-      if (typeof window.Pi !== 'undefined' && typeof window.Pi.init === 'function') {
+      if (window.Pi && typeof window.Pi.init === 'function') {
         window.Pi.init({ version: '2.0', sandbox: false });
-        piReady = true;
       }
-    } catch (err) {
-      console.info('Pi SDK running outside Pi Browser:', err);
-    }
-
-    async function connectPi() {
-      const banner = document.getElementById('piStatusBanner');
-      if (!piReady || !window.Pi) {
-        banner.textContent = 'Play directly in your browser — optional account connect is available in supported apps.';
-        return;
-      }
-      try {
-        const auth = await window.Pi.authenticate(['username'], function onIncompletePaymentFound() {});
-        const username = auth && auth.user && auth.user.username ? auth.user.username : 'Pioneer';
-        document.getElementById('piLoginText').textContent = '@' + username;
-        document.getElementById('piLoginTextMobile').textContent = '@' + username;
-        banner.textContent = 'Welcome, @' + username + '! Connected via Pi Network SDK.';
-      } catch (err) {
-        banner.textContent = 'Pi Login cancelled or unavailable. You can still play all games freely!';
-      }
-    }
+    } catch (_) {}
   </script>
 </body>
 </html>
