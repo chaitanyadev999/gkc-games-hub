@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://sdk.minepi.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://socialchain.app https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com;" />
   <title>GKC Games — Coming Soon</title>
   <meta name="description" content="GKC Games — Original instant web and mobile arcade games. Coming soon." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309090b'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%23fafafa' stroke-opacity='0.18' stroke-width='2'/%3E%3Ctext x='32' y='40' font-family='Arial,sans-serif' font-weight='800' font-size='22' text-anchor='middle' fill='%23fafafa'%3EGKC%3C/text%3E%3C/svg%3E" />
 
-  <!-- Pi SDK initialization (silent outside Pi Browser) -->
+  <!-- Pi SDK must load before calling Pi.init / Pi.authenticate -->
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 
   <style>
@@ -70,21 +71,44 @@
       letter-spacing: 0.02em;
     }
 
-    .status {
+    .auth-btn {
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--fg);
       font-size: 0.78rem;
-      color: var(--muted);
-      letter-spacing: 0.02em;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      white-space: nowrap;
+    }
+
+    .auth-btn:hover {
+      border-color: rgba(245, 158, 11, 0.6);
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .auth-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .auth-btn:disabled {
+      opacity: 0.6;
+      cursor: default;
     }
 
     .dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 999px;
       background: var(--accent);
-      box-shadow: 0 0 12px rgba(245, 158, 11, 0.8);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.8);
     }
 
     main {
@@ -119,7 +143,14 @@
       font-size: clamp(0.96rem, 1.8vw, 1.08rem);
       line-height: 1.6;
       color: var(--muted);
-      margin-bottom: 2rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .auth-status {
+      min-height: 1.25rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
     }
 
     .line {
@@ -169,10 +200,10 @@
         <span class="mark-box">GKC</span>
         <span>GKC GAMES</span>
       </a>
-      <div class="status">
+      <button class="auth-btn" type="button" id="piAuthBtn">
         <span class="dot" aria-hidden="true"></span>
-        <span>In Development</span>
-      </div>
+        <span id="piAuthLabel">Sign in</span>
+      </button>
     </header>
 
     <main>
@@ -182,6 +213,7 @@
         We are crafting original instant-play arcade games built for mobile, desktop, and web.
         Launching soon.
       </p>
+      <div class="auth-status" id="authStatus" aria-live="polite"></div>
       <div class="line" aria-hidden="true"></div>
     </main>
 
@@ -195,11 +227,81 @@
   </div>
 
   <script>
-    try {
-      if (window.Pi && typeof window.Pi.init === 'function') {
-        window.Pi.init({ version: '2.0', sandbox: false });
+    (function () {
+      const APP_STUDIO_LOGIN_URL = 'https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com/pi/auth/v1/login';
+
+      // Session held strictly in memory (never trust browser-supplied uid/username).
+      let sessionToken = null;
+      let authenticatedUser = null;
+      let initPromise = null;
+
+      const authBtn = document.getElementById('piAuthBtn');
+      const authLabel = document.getElementById('piAuthLabel');
+      const authStatus = document.getElementById('authStatus');
+
+      function onIncompletePaymentFound() {
+        // Reserved for future payment flows.
       }
-    } catch (_) {}
+
+      async function ensurePiInit() {
+        if (!window.Pi || typeof window.Pi.init !== 'function') {
+          throw new Error('Pi SDK not loaded');
+        }
+        if (!initPromise) {
+          initPromise = Promise.resolve(window.Pi.init({ version: '2.0' }));
+        }
+        await initPromise;
+      }
+
+      async function signInWithPi() {
+        authBtn.disabled = true;
+        authStatus.textContent = 'Connecting...';
+        try {
+          // STEP 1: Await Pi.init completely, then authenticate and keep ONLY accessToken.
+          await ensurePiInit();
+          const authResult = await window.Pi.authenticate(['username'], onIncompletePaymentFound);
+          const accessToken = authResult && authResult.accessToken ? String(authResult.accessToken) : '';
+          if (!accessToken) {
+            throw new Error('Missing access token');
+          }
+
+          // STEP 2: Exchange accessToken with App Studio backend (ignore uid/username from Pi.authenticate).
+          const resp = await fetch(APP_STUDIO_LOGIN_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ accessToken: accessToken }),
+          });
+
+          if (!resp.ok) {
+            throw new Error('Verification failed (' + resp.status + ')');
+          }
+
+          const data = await resp.json();
+          if (!data || !data.sessionToken || !data.user || !data.user.uid) {
+            throw new Error('Invalid session response');
+          }
+
+          sessionToken = data.sessionToken;
+          authenticatedUser = {
+            uid: data.user.uid,
+            username: data.user.username || 'Pioneer',
+          };
+
+          authLabel.textContent = '@' + authenticatedUser.username;
+          authStatus.textContent = 'Signed in as @' + authenticatedUser.username;
+        } catch (err) {
+          sessionToken = null;
+          authenticatedUser = null;
+          authLabel.textContent = 'Sign in';
+          authStatus.textContent = 'Open in Pi Browser to sign in.';
+          authBtn.disabled = false;
+          return;
+        }
+        authBtn.disabled = true;
+      }
+
+      authBtn.addEventListener('click', signInWithPi);
+    })();
   </script>
 </body>
 </html>
